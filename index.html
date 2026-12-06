@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="id" class="">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Formulir Skrining & Intake Digital</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <style>
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      html, body { background: #ffffff !important; color: #000000 !important; font-size: 10.5pt !important; }
+      .no-print { display: none !important; }
+      .print-only-block { display: block !important; }
+      .print-card { background: #ffffff !important; color: #000000 !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
+      .main-grid { display: block !important; }
+      .main-grid > section { margin-bottom: 12px !important; break-inside: avoid; }
+    }
+    .print-only-block { display: none; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 antialiased">
+  <div class="max-w-5xl mx-auto px-4 py-5 sm:px-6 sm:py-8">
+    <!-- Header -->
+    <header class="print-card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 mb-5 shadow-sm flex items-start justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300 mb-2 no-print">
+          Formulir Paperless Klinik &amp; Konsultasi
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Formulir Skrining &amp; Intake Awal Klien</h1>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+          Pencatatan cepat data kunjungan awal, kalkulasi indeks antropometri otomatis, dan ringkasan siap cetak A4.
+        </p>
+        <p id="printTimestamp" class="print-only-block text-xs text-slate-700 mt-2"></p>
+      </div>
+
+      <button
+        id="themeToggle"
+        type="button"
+        class="no-print shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium border border-slate-300 dark:border-slate-700 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 transition cursor-pointer"
+      >
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel" class="hidden sm:inline">Mode Gelap</span>
+      </button>
+    </header>
+
+    <!-- Action Bar -->
+    <div class="no-print flex flex-wrap items-center gap-2.5 mb-5">
+      <button id="btnCopy" type="button" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-sm font-semibold bg-teal-600 hover:bg-teal-700 text-white shadow-sm transition cursor-pointer">
+        Salin Ringkasan Intake
+      </button>
+      <button id="btnPrint" type="button" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer">
+        Cetak / Simpan PDF
+      </button>
+      <button id="btnReset" type="button" class="w-full sm:w-auto sm:ml-auto px-4 py-2.5 rounded-xl text-sm font-medium border border-rose-200 dark:border-rose-900/60 text-rose-700 dark:text-rose-300 bg-rose-50/70 dark:bg-rose-950/30 hover:bg-rose-100 transition cursor-pointer">
+        Reset Formulir
+      </button>
+    </div>
+
+    <div id="statusBanner" class="no-print hidden mb-5 px-4 py-2.5 rounded-xl text-sm font-medium bg-teal-50 text-teal-800 border border-teal-200 dark:bg-teal-950/60 dark:text-teal-200 dark:border-teal-800"></div>
+
+    <main class="main-grid grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+      <!-- Form Input -->
+      <section class="print-card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-sm space-y-4">
+        <h2 class="text-base font-bold pb-2 border-b border-slate-200 dark:border-slate-800">
+          1. Data Identitas &amp; Parameter Awal
+        </h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="fullName" class="block text-xs font-medium mb-1">Nama Lengkap Klien</label>
+            <input id="fullName" type="text" placeholder="Nama lengkap sesuai identitas" class="intake-input w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label for="phoneInput" class="block text-xs font-medium mb-1">Nomor WhatsApp / Kontak</label>
+            <input id="phoneInput" type="tel" placeholder="08xxxxxxxxxx" class="intake-input w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label for="ageInput" class="block text-xs font-medium mb-1">Usia (Thn)</label>
+            <input id="ageInput" type="text" inputmode="decimal" value="32" placeholder="0" class="intake-input w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label for="weightInput" class="block text-xs font-medium mb-1">Berat (kg)</label>
+            <input id="weightInput" type="text" inputmode="decimal" value="65,5" placeholder="0" class="intake-input w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label for="heightInput" class="block text-xs font-medium mb-1">Tinggi (cm)</label>
+            <input id="heightInput" type="text" inputmode="decimal" value="168" placeholder="0" class="intake-input w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+
+        <div>
+          <label for="serviceType" class="block text-xs font-medium mb-1">Tujuan Layanan / Konsultasi</label>
+          <select id="serviceType" class="intake-input w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="Konsultasi Umum &amp; Evaluasi Awal">Konsultasi Umum &amp; Evaluasi Awal</option>
+            <option value="Fisioterapi &amp; Pemulihan Cedera">Fisioterapi &amp; Pemulihan Cedera</option>
+            <option value="Program Kebugaran &amp; Nutrisi">Program Kebugaran &amp; Nutrisi</option>
+            <option value="Kontrol Berkala / Tindak Lanjut">Kontrol Berkala / Tindak Lanjut</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="complaintInput" class="block text-xs font-medium mb-1">Keluhan Utama / Tujuan Kunjungan</label>
+          <textarea id="complaintInput" rows="2" placeholder="Tuliskan keluhan utama, durasi, atau target yang ingin dicapai..." class="intake-input w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+        </div>
+
+        <div>
+          <label for="allergyInput" class="block text-xs font-medium mb-1">Riwayat Alergi / Kondisi Khusus / Obat Rutin</label>
+          <input id="allergyInput" type="text" placeholder="Contoh: Tidak ada alergi / Riwayat hipertensi terkontrol" class="intake-input w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+
+        <label class="flex items-start gap-2.5 pt-1 cursor-pointer select-none">
+          <input id="consentCheck" type="checkbox" checked class="intake-input mt-0.5 h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500" />
+          <span class="text-xs text-slate-600 dark:text-slate-400">
+            Klien menyatakan data yang diisi di atas benar dan menyetujui pencatatan rekam layanan ini.
+          </span>
+        </label>
+      </section>
+
+      <!-- Summary & Screening Output -->
+      <section class="print-card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-sm">
+        <h2 class="text-base font-bold mb-4 pb-2 border-b border-slate-200 dark:border-slate-800">
+          2. Ringkasan Skrining &amp; Indeks Antropometri
+        </h2>
+
+        <div class="grid grid-cols-2 gap-3.5 mb-4">
+          <div class="p-3.5 rounded-xl bg-teal-50/80 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800/70">
+            <div class="text-xs text-teal-700 dark:text-teal-300">Indeks Massa Tubuh (IMT)</div>
+            <div id="outBmi" class="text-xl font-bold text-teal-800 dark:text-teal-200 mt-1">-</div>
+            <div id="outBmiCategory" class="text-xs font-medium mt-0.5 text-slate-600 dark:text-slate-300">Masukkan BB &amp; TB</div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Status Persetujuan</div>
+            <div id="outConsent" class="text-sm sm:text-base font-bold mt-1.5">Terkonfirmasi</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Siap diproses petugas</div>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+          <table class="w-full text-sm">
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+              <tr>
+                <td class="px-3.5 py-2.5 text-slate-600 dark:text-slate-400">Nama &amp; Usia</td>
+                <td id="sumIdentity" class="px-3.5 py-2.5 font-semibold text-right">-</td>
+              </tr>
+              <tr>
+                <td class="px-3.5 py-2.5 text-slate-600 dark:text-slate-400">Kontak</td>
+                <td id="sumPhone" class="px-3.5 py-2.5 font-semibold text-right">-</td>
+              </tr>
+              <tr>
+                <td class="px-3.5 py-2.5 text-slate-600 dark:text-slate-400">Antropometri</td>
+                <td id="sumAnthro" class="px-3.5 py-2.5 font-semibold text-right">-</td>
+              </tr>
+              <tr>
+                <td class="px-3.5 py-2.5 text-slate-600 dark:text-slate-400">Layanan</td>
+                <td id="sumService" class="px-3.5 py-2.5 font-semibold text-right">-</td>
+              </tr>
+              <tr>
+                <td class="px-3.5 py-2.5 text-slate-600 dark:text-slate-400">Keluhan / Tujuan</td>
+                <td id="sumComplaint" class="px-3.5 py-2.5 text-right text-xs sm:text-sm">-</td>
+              </tr>
+              <tr>
+                <td class="px-3.5 py-2.5 text-slate-600 dark:text-slate-400">Alergi / Catatan Khusus</td>
+                <td id="sumAllergy" class="px-3.5 py-2.5 text-right text-xs sm:text-sm">-</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="print-only-block mt-8 pt-4 border-t border-slate-300">
+          <div class="grid grid-cols-2 gap-8 text-xs text-slate-700">
+            <div>
+              <p class="font-semibold mb-12">Tanda Tangan Klien,</p>
+              <p class="border-t border-slate-400 pt-1" id="signClientName">( ________________________ )</p>
+            </div>
+            <div>
+              <p class="font-semibold mb-12">Petugas / Pemeriksa,</p>
+              <p class="border-t border-slate-400 pt-1">( ________________________ )</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const THEME_KEY = 'intake_form_theme_v1';
+
+    function parseDecimal(val) {
+      if (val === null || val === undefined) return 0;
+      const cleaned = String(val).trim().replace(/\s+/g, '').replace(',', '.');
+      if (!cleaned) return 0;
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function applyTheme(mode) {
+      const isDark = mode === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+      document.getElementById('themeLabel').textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
+      try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    function showBanner(msg) {
+      const el = document.getElementById('statusBanner');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function updateSummary() {
+      const name = document.getElementById('fullName').value.trim() || 'Belum diisi';
+      const phone = document.getElementById('phoneInput').value.trim() || '-';
+      const age = parseDecimal(document.getElementById('ageInput').value);
+      const weight = parseDecimal(document.getElementById('weightInput').value);
+      const heightCm = parseDecimal(document.getElementById('heightInput').value);
+      const service = document.getElementById('serviceType').value;
+      const complaint = document.getElementById('complaintInput').value.trim() || '-';
+      const allergy = document.getElementById('allergyInput').value.trim() || 'Tidak ada catatan khusus';
+      const consented = document.getElementById('consentCheck').checked;
+
+      let bmiText = '-';
+      let bmiCat = 'Masukkan BB & TB valid';
+      if (weight > 0 && heightCm > 0) {
+        const heightM = heightCm / 100;
+        const bmi = weight / (heightM * heightM);
+        bmiText = `${bmi.toFixed(1).replace('.', ',')} kg/m²`;
+        if (bmi < 18.5) bmiCat = 'Berat badan kurang';
+        else if (bmi < 25) bmiCat = 'Rentang normal';
+        else if (bmi < 30) bmiCat = 'Berat badan berlebih';
+        else bmiCat = 'Obesitas (perlu perhatian)';
+      }
+
+      document.getElementById('outBmi').textContent = bmiText;
+      document.getElementById('outBmiCategory').textContent = bmiCat;
+      document.getElementById('outConsent').textContent = consented ? 'Disetujui Klien' : 'Belum Dicentang';
+      document.getElementById('sumIdentity').textContent = age > 0 ? `${name} (${age} thn)` : name;
+      document.getElementById('sumPhone').textContent = phone;
+      document.getElementById('sumAnthro').textContent = `${String(weight).replace('.', ',')} kg / ${String(heightCm).replace('.', ',')} cm`;
+      document.getElementById('sumService').textContent = service;
+      document.getElementById('sumComplaint').textContent = complaint;
+      document.getElementById('sumAllergy').textContent = allergy;
+      document.getElementById('signClientName').textContent = `( ${name} )`;
+
+      return { name, phone, age, weight, heightCm, bmiText, bmiCat, service, complaint, allergy, consented };
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      let saved = 'light';
+      try { saved = localStorage.getItem(THEME_KEY) || 'light'; } catch (e) {}
+      applyTheme(saved);
+
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+      });
+
+      document.querySelectorAll('.intake-input').forEach(el => {
+        el.addEventListener('input', updateSummary);
+        el.addEventListener('change', updateSummary);
+      });
+
+      document.getElementById('btnCopy').addEventListener('click', async () => {
+        const d = updateSummary();
+        const text = [
+          `*RINGKASAN INTAKE & SKRINING KLIEN*`,
+          `Nama: ${d.name} (${d.age} thn)`,
+          `Kontak: ${d.phone}`,
+          `BB / TB: ${d.weight} kg / ${d.heightCm} cm (IMT: ${d.bmiText} - ${d.bmiCat})`,
+          `Layanan: ${d.service}`,
+          `Keluhan/Tujuan: ${d.complaint}`,
+          `Alergi/Catatan: ${d.allergy}`,
+          `Persetujuan: ${d.consented ? 'Ya' : 'Belum'}`
+        ].join('\n');
+        try {
+          await navigator.clipboard.writeText(text);
+          showBanner('Ringkasan intake berhasil disalin ke clipboard.');
+        } catch (e) {
+          showBanner('Gagal menyalin otomatis. Silakan salin manual.');
+        }
+      });
+
+      document.getElementById('btnPrint').addEventListener('click', () => {
+        const formattedDate = new Intl.DateTimeFormat('id-ID', { dateStyle: 'full', timeStyle: 'short' }).format(new Date());
+        document.getElementById('printTimestamp').textContent = `Waktu Pendaftaran: ${formattedDate}`;
+        window.print();
+      });
+
+      document.getElementById('btnReset').addEventListener('click', () => {
+        if (!window.confirm('Kosongkan seluruh data formulir intake ini?')) return;
+        document.getElementById('fullName').value = '';
+        document.getElementById('phoneInput').value = '';
+        document.getElementById('ageInput').value = '';
+        document.getElementById('weightInput').value = '';
+        document.getElementById('heightInput').value = '';
+        document.getElementById('complaintInput').value = '';
+        document.getElementById('allergyInput').value = '';
+        updateSummary();
+        showBanner('Formulir telah direset.');
+      });
+
+      updateSummary();
+    });
+  </script>
+</body>
+</html>
